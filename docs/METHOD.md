@@ -184,6 +184,8 @@ This DLL is not in the repository. It is used unmodified under the name `xgameru
 
 Create a Windows 10 x64 CrossOver bottle named `Cricket26-Runtime-Test`. Install the Visual C++ x64 runtime and select DXMT graphics. Keep other existing bottles intact.
 
+CrossOver 26.3 bundles DXMT v0.72, which draws flickering rectangular blocks over the field and players in this game. With CrossOver closed, replace it with v0.80 using `python3 "$REPO_ROOT/scripts/install_dxmt.py"`, and run it again after any CrossOver update. [Rendering and performance fixes](RENDERING.md) has the backend comparison, the backup and restore steps, and lighter graphics settings.
+
 ```sh
 BOTTLE="$HOME/Library/Application Support/CrossOver/Bottles/Cricket26-Runtime-Test"
 CROSSOVER="/Applications/CrossOver.app/Contents/SharedSupport/CrossOver"
