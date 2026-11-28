@@ -26,6 +26,12 @@ The revised extraction verifier also passed with Python optimization enabled aga
 
 Before publication, the staged text was scanned for the original local username/home path, personal name/email, order identifier, credential literals, JWTs and private keys. Two independent reviews covered publication privacy and reconstruction correctness. Git commits use the repository owner's public GitHub handle and GitHub noreply email, as requested, rather than a local system username or personal email. Machine-specific paths are rendered locally and are excluded from the source repository.
 
+## Rendering fixes
+
+The DXMT v0.80 result in [rendering](RENDERING.md) comes from a second installation of the game (title-screen version `1.0.3315`) on CrossOver 26.3 and an M4 Max. The user played matches after the change and confirmed it ran cleanly. Before the change, screen recordings under DXMT v0.72 showed one-frame block flicker in 34–37% of frames. The same frames sampled under v0.72 with shadows, fog, grass and lighting changed still showed the blocks. The process loaded the replaced `winemetal.so`, confirmed by its SHA-256. The fix has not been re-run on the Store build documented in the method.
+
+`scripts/check.py` exercises `install_dxmt.py` offline against a disposable CrossOver tree and a fixture archive. It checks that the install writes a backup and the release files, that a second run changes nothing, that a backup holding a different DXMT is never overwritten, that `--restore` copies the backup back, and that an archive with the wrong checksum changes nothing.
+
 ## Required validation after reconstruction
 
 1. Verify the downloaded package against the recorded local SHA-256.

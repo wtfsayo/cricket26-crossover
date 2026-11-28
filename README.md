@@ -16,6 +16,7 @@ This repository contains instructions, source patches, probe sources, build scri
 | Sign-in checks before launching | [Start Xodus and run the probes](docs/METHOD.md#8-start-the-real-service-and-run-the-probes) |
 | Launch an already configured installation | [Launch the game](docs/METHOD.md#9-launch-the-game) |
 | Saves or a regression | [Local saves and recovery](docs/METHOD.md#local-saves-recovery-and-limits) |
+| Black grass, flickering blocks, low frame rate | [Rendering and performance fixes](docs/RENDERING.md) |
 | What failed and what fixed it | [Investigation chronology](docs/CHRONOLOGY.md) |
 | Evidence and remaining limits | [Verification record](docs/VERIFICATION.md) |
 
@@ -25,7 +26,7 @@ This repository contains instructions, source patches, probe sources, build scri
 | --- | --- |
 | Mac | Apple Silicon, macOS 27.0 |
 | CrossOver | 26.3, Windows 10 x64 bottle |
-| Graphics | DXMT |
+| Graphics | DXMT; replace CrossOver's bundled v0.72 with v0.80 to fix rendering ([details](docs/RENDERING.md)) |
 | Game | PC package 3.69.0.0; title-screen version 1.0.3504 |
 | Authentication | Owning Microsoft account, normal Xodus login and macOS Keychain |
 | Saves | Local files inside the isolated bottle; no Xbox cloud sync |
@@ -70,6 +71,7 @@ Follow the clone/checkout/lockfile instructions in the method before preparation
 | [Xodus patch](source/xodus-real-store-license.patch) | Preserve the service bridge for real Microsoft Store license requests |
 | [source/stage-winegdk.py](source/stage-winegdk.py) | Stage rebuilt modules into the isolated, stopped bottle |
 | [source/launch-local-windowed.sh](source/launch-local-windowed.sh) | Launch the configured game in a Wine desktop with local saves enabled |
+| [scripts/install_dxmt.py](scripts/install_dxmt.py) | Replace CrossOver's bundled DXMT with v0.80 after a backup, or restore it |
 | [scripts/check.py](scripts/check.py) | Exercise the source-packaging helpers without using the real game or account |
 
 Templates in `source/` are inputs to preparation. Use the rendered scripts at the paths documented in the method; do not run an unrendered shell template.
@@ -79,7 +81,7 @@ Templates in `source/` are inputs to preparation. Use the rendered scripts at th
 - The original Mac installation reached actual gameplay. Authentication, local saves, and Store async completion were exercised separately.
 - The patches apply to their pinned upstream commits. Repository helper checks are described in [verification](docs/VERIFICATION.md).
 - A fresh Mac installation has not been tested. This is a reconstruction kit, not a one-command installer or a general compatibility guarantee.
-- Xbox cloud-save synchronization, online multiplayer, every game mode, and long-session stability remain unverified. DXMT worked; no comparative graphics benchmark was performed.
+- Xbox cloud-save synchronization, online multiplayer, every game mode, and long-session stability remain unverified. The D3DMetal, DXMT and DXVK comparison in [rendering](docs/RENDERING.md) came from a second installation of the game; the DXMT v0.80 fix has not been re-checked on the Store build.
 
 Keep the approximately 195 GiB package/extraction workspace outside this repository. The recorded version-specific CDN URL may cease working. The package hash is our local reference, not a publisher-signed checksum. A valid owning Microsoft account is required for license acquisition.
 

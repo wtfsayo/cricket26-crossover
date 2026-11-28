@@ -7,6 +7,7 @@ from pathlib import Path
 import subprocess
 import runpy
 import shutil
+import tarfile
 import tempfile
 from unittest.mock import patch
 
@@ -105,4 +106,50 @@ with tempfile.TemporaryDirectory(prefix='cricket-source-check-') as temp:
     (copy/'source/__pycache__').mkdir(exist_ok=True)
     (copy/'source/.DS_Store').write_bytes(b'\x00')
     subprocess.run(['python3', str(copy/'scripts/prepare.py'), str(base/'another-game'), '--xodus-source', str(base/'another-xodus')], check=True, stdout=subprocess.DEVNULL)
+
+    # DXMT replacement against a disposable CrossOver tree and a fixture release archive.
+    spec = importlib.util.spec_from_file_location('install_dxmt', repo/'scripts/install_dxmt.py')
+    install = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(install)
+    crossover = base/'CrossOver tree'
+    for name in install.FILES:
+        (crossover/'lib/dxmt'/name).parent.mkdir(parents=True, exist_ok=True)
+        (crossover/'lib/dxmt'/name).write_bytes(b'bundled ' + name.encode())
+    release_dir = base/'release'
+    for name in install.FILES:
+        (release_dir/install.VERSION/name).parent.mkdir(parents=True, exist_ok=True)
+        (release_dir/install.VERSION/name).write_bytes(b'release ' + name.encode())
+    archive_path = base/'dxmt fixture.tar.gz'
+    with tarfile.open(archive_path, 'w:gz') as archive:
+        archive.add(release_dir/install.VERSION, arcname=install.VERSION)
+    install.SHA256 = hashlib.sha256(archive_path.read_bytes()).hexdigest()
+    backup = base/'dxmt backup'
+    dxmt_argv = ['install_dxmt.py', '--tarball', str(archive_path), '--crossover', str(crossover), '--backup', str(backup)]
+    installed_so = crossover/'lib/dxmt/x86_64-unix/winemetal.so'
+
+    def run_install(argv):
+        with patch('sys.argv', argv), patch.object(install, 'refuse_if_wine_running'):
+            install.main()
+
+    run_install(dxmt_argv)
+    assert installed_so.read_bytes() == b'release x86_64-unix/winemetal.so'
+    assert (backup/'x86_64-unix/winemetal.so').read_bytes() == b'bundled x86_64-unix/winemetal.so'
+    run_install(dxmt_argv)  # already installed: no change, backup untouched
+    assert (backup/'x86_64-unix/winemetal.so').read_bytes() == b'bundled x86_64-unix/winemetal.so'
+    installed_so.write_bytes(b'a later CrossOver build')
+    try:
+        run_install(dxmt_argv)
+        raise AssertionError('backup of a different DXMT overwritten')
+    except SystemExit:
+        pass
+    assert (backup/'x86_64-unix/winemetal.so').read_bytes() == b'bundled x86_64-unix/winemetal.so'
+    run_install(dxmt_argv + ['--restore'])
+    assert installed_so.read_bytes() == b'bundled x86_64-unix/winemetal.so'
+    install.SHA256 = '0' * 64
+    try:
+        run_install(dxmt_argv)
+        raise AssertionError('archive with a wrong checksum accepted')
+    except SystemExit:
+        pass
+    assert installed_so.read_bytes() == b'bundled x86_64-unix/winemetal.so'
 print('Offline source packaging checks passed.')
